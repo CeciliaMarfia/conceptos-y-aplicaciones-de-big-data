@@ -19,6 +19,7 @@ Cada carpeta de `clases/` corresponde a una clase e incluye las diapositivas y, 
 - `clases/clase-09-spark-sql-y-mllib/`: Spark SQL y MLlib.
 - `clases/clase-10-stream-processing/`: procesamiento de streams.
 - `clases/clase-11-spark-streaming/`: Spark Streaming.
+- `resumen-parcial/`: guía de estudio para el examen teórico.
 
 ---
 
