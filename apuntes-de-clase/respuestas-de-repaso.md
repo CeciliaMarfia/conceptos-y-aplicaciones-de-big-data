@@ -1,5 +1,126 @@
 # Respuestas de repaso
 
+## Clase 1 – Conceptos de Big Data
+Ver [Clase 1](clase-1.md).
+
+### 1. ¿Por qué es difícil definir Big Data? ¿Cuál es la definición de IDC?
+Es difícil porque es un término que **"inventó el marketing"** e involucra **muchas tecnologías distintas**. Además, **no hay un límite claro** entre un problema de Big Data y uno que no lo es: depende de los datos, del procesamiento y del costo.
+
+**Definición de IDC:** Big Data es una **nueva generación de tecnologías y arquitecturas** diseñadas para **extraer valor económicamente** de **volúmenes muy grandes** de una **amplia variedad** de datos, permitiendo su captura, descubrimiento y/o análisis **a alta velocidad**. Esta definición contiene las V: volumen, variedad, velocidad y valor.
+
+### 2. Explicá las cuatro V de Big Data.
+- **Volumen:** la cantidad de datos crece sin parar (de 16 ZB en 2015 a los 181 ZB previstos para 2025).
+- **Velocidad:** los datos **se generan muy rápido** (sensores, redes sociales), y los datos en tránsito, efímeros pero valiosos, crecen todavía más rápido.
+- **Variedad:** los datos son cada vez más diversos, y **crece el contenido no estructurado** (texto, imágenes, video).
+- **Valor:** el objetivo es **extraer valor** de los datos: mejorar el negocio, segmentar clientes, tomar o automatizar decisiones.
+
+### 3. ¿De qué depende que un problema sea o no de Big Data? Usá el ejemplo de los 4 TB.
+Depende de **los datos** (fuentes, tipo, forma de recolección), del **procesamiento** (almacenamiento, consultas) y del **costo**. **Ejemplo:** un dataset de 4 TB en un disco de 500 MB/s tarda **unas 2,3 horas solo en leerse** (4.194.304 MB / 500 MB/s ≈ 8.388 s). Si eso es aceptable o no depende del problema y de la **escala futura**: si los datos crecen o se necesitan respuestas rápidas, hay que **distribuir el procesamiento**. También entra el costo: un cluster en la nube puede salir más caro que comprar hardware, según el tiempo de uso.
+
+### 4. Diferencia entre datos estructurados, semiestructurados y no estructurados, con ejemplos.
+- **Estructurados:** tienen un **esquema fijo** (campos con tipo). Ej.: tablas de una base de datos relacional, operaciones bancarias, logs con formato fijo.
+- **Semiestructurados:** tienen **algo de estructura, pero no un esquema rígido**. Ej.: archivos de texto plano, planillas de cálculo, JSON.
+- **No estructurados:** **sin formato predefinido**. Ej.: texto en lenguaje natural, redes sociales, imágenes, audio, video.
+
+### 5. Nombrá los cuatro tipos de bases de datos NoSQL y un ejemplo de cada uno.
+- **Clave/valor:** sin esquema ni tipos; colecciones de pares clave/valor. Ej.: **Riak**.
+- **Documentos:** cada documento guarda su estructura en **JSON**. Ej.: **MongoDB, CouchDB**.
+- **Orientadas a columnas:** modeladas según **BigTable**; cada elemento se indexa por fila, columna y timestamp. Ej.: **HBase**.
+- **Orientadas a grafos:** el elemento básico es el par nodo–relación. Ej.: **Neo4J**.
+
+### 6. Dá ejemplos de problemas de tiempo real y de problemas batch.
+- **Tiempo real** (la respuesta tiene que ser inmediata): detección de **fraudes**, detección de **fallas**, alertas tempranas en redes sociales, **publicidad web**.
+- **Batch** (se procesa periódicamente sobre datos guardados): **segmentación de clientes**, decisiones **semanales, mensuales o anuales**.
+
+### 7. ¿Por qué se dice que Big Data no es una tecnología?
+Porque es **la combinación de varias tecnologías** (almacenamiento y procesamiento distribuido, bases NoSQL, frameworks como MapReduce y Spark, streaming, cloud computing) que, juntas, permiten tratar datos con esas características de volumen, velocidad y variedad. No hay un único producto que "sea" Big Data. Además, requiere **hardware específico**: clusters, sistemas distribuidos y cloud.
+
+---
+
+## Clase 2 – Ecosistema Hadoop y paradigma MapReduce
+Ver [Clase 2](clase-2.md).
+
+### 1. ¿Qué es Hadoop y para qué tipo de procesamiento está diseñado? ¿Qué significa "escribir una vez y leer muchas"?
+Hadoop es un **framework open source** (de Apache) para **procesar grandes volúmenes de datos en un ambiente distribuido**. Incluye su propio sistema de archivos distribuido (**HDFS**) y es **tolerante a fallas**. Está diseñado para **procesamiento batch (off-line)**: no permite procesamiento on-line ni lectura aleatoria.
+
+**"Escribir una vez y leer muchas"** significa que los datos se cargan una vez y después **se leen completos, muchas veces**, para distintos análisis, sin modificarlos. Esto simplifica la replicación y la consistencia, y permite leer secuencialmente a gran velocidad.
+
+### 2. ¿Por qué Hadoop lleva el procesamiento a donde están los datos?
+Porque **mover los datos es mucho más caro que mover el código**: el programa map pesa unos pocos KB, y los datos, terabytes. Si cada nodo procesa **los bloques que ya tiene guardados localmente**, se evita el tráfico por la red, que sería el cuello de botella. El JobTracker tiene en cuenta el mapa del cluster para asignar cada tarea map a un nodo que tenga el bloque.
+
+### 3. ¿Cómo guarda los archivos HDFS? ¿Qué hacen el namenode y los datanodes?
+HDFS divide cada archivo en **bloques del mismo tamaño** (64 MB por defecto), los **distribuye** entre los nodos del cluster y los **replica** en varios nodos, para optimizar el acceso y recuperarse de fallas.
+- **Namenode:** maneja el **árbol del file system y los metadatos**, y **sabe qué datanode tiene cada bloque**.
+- **Datanodes:** **leen y escriben** los bloques en el disco de su nodo, y los **crean, borran y replican**.
+- **Secondary namenode:** hace tareas auxiliares del namenode.
+
+### 4. ¿Qué rol cumplen el JobTracker y los TaskTrackers?
+- **JobTracker:** proceso del **nodo master** que **recibe los jobs** de los clientes, los **divide en tareas** y las **reparte** entre los nodos, teniendo en cuenta dónde están los datos. Controla todo el trabajo.
+- **TaskTrackers:** procesos de los demás nodos que **ejecutan las tareas** (map o reduce) asignadas y **reportan su progreso** al JobTracker.
+
+### 5. ¿Por qué MapReduce es también un cambio de paradigma? Explicalo con el promedio.
+Porque obliga a **resolver el problema sin tener acceso a todos los datos juntos**: cada nodo ve solo una parte. El algoritmo secuencial del promedio (recorrer todos los datos, sumar y dividir) no sirve tal cual. Hay que **repensarlo**: **cada nodo calcula la suma y la cantidad de sus datos** (en paralelo, en el **map**), y después **se suman todas las sumas y todas las cantidades y se divide** (en el **reduce**). No sirve promediar los promedios, porque cada nodo puede tener una cantidad distinta de datos.
+
+### 6. Describí las cuatro etapas de un job. ¿Cuáles programa el desarrollador?
+1. **Map:** procesa cada registro `<k1, v1>` de su split y emite pares intermedios `<k2, v2>`.
+2. **Shuffle:** **reparte** los pares intermedios entre los reducers, garantizando que **todos los de una misma clave vayan al mismo reducer**.
+3. **Sort:** **ordena por clave** los pares que recibe cada reducer.
+4. **Reduce:** por cada clave, recibe **la lista de sus valores** y produce el resultado `<k3, v3>`.
+
+El desarrollador **programa map y reduce**. **Shuffle y sort** los hace el framework.
+
+### 7. ¿Qué reciben y qué producen el map y el reduce?
+- **Map:** recibe **un par `<k1, v1>`** (en texto plano, el offset y la línea) y produce **una lista de cero, uno o más pares `<k2, v2>`**. Analiza cada tupla de forma independiente.
+- **Reduce:** recibe **una clave y la lista de todos sus valores**, `<k2, list(v2)>`, y produce **una lista de cero o más pares `<k3, v3>`**. Siempre recorre la lista con un `for`.
+
+### 8. En el ejemplo de los eventos, ¿qué pasa si se usa una única clave intermedia?
+Si el map emite `(1, evento)` para todos, **todos los datos van a un único reduce**, que tiene que contar los tres tipos él solo. **Se pierde el paralelismo** en la etapa reduce (es casi una solución secuencial) y ese nodo puede saturarse. Usando **el tipo de evento como clave** (`(v1, 1)`) hay 3 claves, y **3 reducers pueden trabajar en paralelo**, uno por tipo.
+
+### 9. ¿Cómo lee los archivos el emulador MRE?
+Lee **solo archivos de texto plano**, y **cada línea** es una tupla para el map:
+- Si la línea **tiene al menos un tabulador**, la **primera columna** es la clave (k1) y **el resto** es el valor (v1).
+- Si **no tiene tabuladores**, la clave es el **offset de la línea** dentro del archivo y el valor es **la línea completa**.
+
+Clave y valor **siempre llegan como strings**.
+
+---
+
+## Clase 3 – Combiners y múltiples jobs
+Ver [Clase 3](clase-3.md).
+
+### 1. ¿Qué garantías tiene (y cuáles no) la función reduce sobre las claves y la lista de valores?
+- **Garantiza** que cada invocación recibe **todos los valores de una misma clave**, y que, en invocaciones sucesivas, **las claves llegan ordenadas**.
+- **No garantiza:** **el orden de los valores** dentro de la lista, ni **cuál es la última invocación**.
+- La lista **solo se puede recorrer una vez**: **no** se puede acceder por índice, ni adelantar, ni rebobinar.
+
+### 2. ¿Qué problema resuelve el combiner? ¿Dónde se ejecuta y sobre qué datos?
+Resuelve el problema de la **enorme cantidad de datos que se mueven por el cluster** (y se escriben a disco) entre la etapa map y la reduce. Se ejecuta **en el mismo nodo que el map**, **sobre la salida de ese map** (antes de escribirla a disco), y la **resume localmente**: por ejemplo, en lugar de mandar mil 1, manda un 1000. Es un "mini-reduce local".
+
+### 3. ¿Por qué el resultado de un job tiene que ser correcto con o sin combiner?
+Porque **Hadoop no garantiza cuántas veces se invoca el combiner**: puede ejecutarse **cero, una o varias veces**, según lo que decida el planificador. Es solo **una optimización**. Si el resultado dependiera de que el combiner se ejecute (o de cuántas veces), el job daría resultados distintos según el caso.
+
+### 4. ¿Por qué el combiner y el reduce del conteo de eventos tienen que sumar en lugar de contar?
+Porque, con combiner, **los valores ya no son todos 1**: pueden ser **resultados parciales** de combiners anteriores (por ejemplo, `(34, 1, 1, …)`). Si se **contaran** los elementos de la lista (`c = c + 1`), el 34 contaría como 1 y el resultado sería incorrecto. **Sumando** los valores (`c = c + v`), el resultado es correcto se ejecute o no el combiner.
+
+### 5. ¿Cuándo se puede usar la misma función como combiner y como reduce? ¿Qué pasa con el promedio?
+Cuando la operación es **asociativa y conmutativa** (suma, máximo, mínimo) y **la salida tiene el mismo formato que la entrada** `<k2, v2>`, porque la salida del combiner es entrada del reduce.
+
+**El promedio no cumple esto** si se calcula directamente, porque **el promedio de los promedios no es el promedio total** (cada map puede tener una cantidad distinta de datos). La solución es que el map emita `(valor, 1)` y que el combiner y el reduce **sumen las sumas y las cantidades**. **Solo al final** (en el reduce o en el driver) se divide.
+
+### 6. ¿Cómo se calcula el desvío estándar con MapReduce?
+σ = √( Σ(x − x̄)² / n ) necesita el promedio x̄ antes de poder calcularse.
+- **Con dos jobs encadenados:** el **Job 1** calcula el promedio; el **Job 2 recibe el promedio como parámetro** y calcula Σ(x − x̄)² y n, con los que se obtiene σ.
+- **Alternativa en un solo job:** acumular **suma, suma de cuadrados y cantidad**, y usar σ² = Σx²/n − (Σx/n)².
+
+### 7. En el ejemplo de la página más visitada, ¿por qué la clave compuesta es la mejor opción? ¿Por qué hacen falta dos jobs?
+- Con clave **`id_user`**, el reduce tendría que llevar **un acumulado por página en memoria**, que puede ser enorme.
+- Con clave **`id_page`**, se pierde la agrupación por usuario.
+- Con la clave compuesta **`(id_user, id_page)`**, **MapReduce mismo agrupa** las visitas de cada usuario a cada página, y el reduce solo **suma**. Es simple, paralelizable y admite combiner.
+
+Hacen falta **dos jobs** porque son **dos agrupamientos distintos**: primero por `(usuario, página)`, para sumar los tiempos, y después **por usuario**, para elegir la página con mayor tiempo. Un job tiene una sola etapa de agrupamiento.
+
+---
+
 ## Clase 4 – Problemas iterativos y parametrización
 Ver [Clase 4](clase-4.md).
 
@@ -247,6 +368,42 @@ Una **UDF (*User Defined Function*)** es una **función propia** (escrita en Pyt
 
 ### 7. ¿Por qué los algoritmos de machine learning se benefician de Spark?
 Porque son **iterativos**: dan **muchas pasadas sobre los mismos datos** hasta converger. En MapReduce, cada pasada sería un job que lee y escribe a disco. Spark **mantiene los datos en memoria** (y se pueden persistir), así que cada iteración es mucho más rápida. **MLlib** ofrece esos algoritmos ya implementados para ejecutarse de forma distribuida.
+
+---
+
+## Clase 10 – Procesamiento de flujos de datos
+Ver [Clase 10](clase-10.md).
+
+### 1. ¿Qué caracteriza a un flujo de datos? Dá ejemplos.
+Un flujo de datos es **continuo** (la frecuencia depende del problema), los datos se **recolectan en tiempo real** y **no se almacenan todos**: se procesan a medida que llegan. Ejemplos: redes sociales, transacciones bancarias o de criptomonedas, monitoreo de redes y logs, sensores e IoT, datos climáticos y dispositivos wearable.
+
+### 2. ¿Qué estrategias hay para tratar un flujo? Explicá los cuatro tipos de ventanas de tiempo.
+**Estrategias:** (1) **recibir el dato, usarlo y descartarlo**; (2) usar una **ventana temporal** con los últimos datos recibidos.
+- **Landmark:** todos los datos **desde un momento de inicio fijo** hasta ahora. La ventana crece.
+- **Sliding:** una ventana de **tamaño fijo w que se desliza**: solo cuentan los datos más recientes.
+- **Fading (*damped*):** todos los datos desde el inicio, pero con **pesos que decrecen con la antigüedad**: lo reciente pesa más.
+- **Tilted-time:** **granularidad variable**: lo reciente con mucho detalle (por ejemplo, cada 15 min) y lo viejo cada vez más resumido (por hora, por día).
+
+### 3. Diferencia entre entrenamiento off-line y on-line.
+- **Off-line:** el modelo **se entrena una vez**, de antemano, con un dataset guardado (con MapReduce o Spark), y después **solo se usa para predecir** sobre el flujo. No aprende de los datos nuevos.
+- **On-line:** el modelo **se entrena con el propio flujo**: con cada ejemplo etiquetado **se prueba y se actualiza**, y al mismo tiempo **predice** sobre los no etiquetados. Se adapta a los cambios en los datos.
+
+### 4. ¿Qué tres aspectos tiene que cuidar un algoritmo de streaming?
+- **Velocidad:** procesar cada dato nuevo **en el menor tiempo posible**, porque los datos siguen llegando.
+- **Memoria:** usar **la menor cantidad de RAM posible**, porque no se puede guardar todo el flujo.
+- **Eficacia:** predecir o clasificar **con la mayor eficacia posible**.
+
+### 5. ¿Cuáles son las tres preguntas para diseñar un algoritmo de streaming? Aplicalas al promedio.
+1. **¿Cuál es el modelo?** Solo dos números: `n = 0` y `acumulado = 0`.
+2. **¿Cómo se actualiza?** Con cada valor: `n += 1` y `acumulado += value`.
+3. **¿Cómo se responde?** `acumulado / n`, en cualquier momento.
+
+Usa memoria constante, actualiza en tiempo constante y da el promedio exacto, sin guardar los datos.
+
+### 6. ¿Cómo funciona el recomendador y qué problema resuelve ALS?
+El recomendador guarda una **matriz usuarios × productos** con el **tiempo acumulado** que cada usuario pasó en cada producto (`visitas[user][page] += time`), interpretado como **su interés**. Con eso puede recomendar productos relacionados.
+
+**Problema:** la matriz es **enorme y casi vacía**: no se sabe el interés de un usuario en los productos que **no vio**. **ALS** lo resuelve **factorizando** la matriz R en dos matrices chicas, **U** (usuarios × k) y **T** (k × productos), que se calculan **alternando mínimos cuadrados**: se fija una, se calcula la otra, y así hasta converger. El producto **U × T** **completa los valores faltantes**: estima el interés de cada usuario en cada producto, y se recomiendan los de mayor valor estimado.
 
 ---
 
