@@ -21,7 +21,10 @@ Cada carpeta de `clases/` corresponde a una clase e incluye las diapositivas y, 
 - `clases/clase-11-spark-streaming/`: Spark Streaming.
 - `apuntes-de-clase/`: apuntes propios de las clases 1 a 11 y de las prácticas 1 y 2, con preguntas para repasar al final de cada clase. Las respuestas desarrolladas están en `respuestas-de-repaso.md` y las imágenes de las diapositivas, en `img/`.
 - `resumen-parcial/`: guía de estudio para el examen teórico.
-- `trabajos-practicos/tp1-hadoop-mapreduce/`: TP1 de Hadoop MapReduce, resuelto en grupo (enunciado, código, datos y salidas).
+- `trabajos-practicos/`: trabajos prácticos resueltos en grupo con Fede ([@fededobal](https://github.com/fededobal)) y Nicky ([@YanellaNicoleLoyola](https://github.com/YanellaNicoleLoyola)). Cada uno incluye el enunciado, el código, los datos y las salidas.
+  - `tp1-hadoop-mapreduce/`: Hadoop MapReduce.
+  - `tp2-spark/`: Spark.
+  - `tp3-spark-streaming/`: Spark Streaming.
 
 ---
 

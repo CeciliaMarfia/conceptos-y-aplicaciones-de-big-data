@@ -1,6 +1,6 @@
 # TP1: Hadoop MapReduce
 
-Trabajo práctico presencial sobre Hadoop MapReduce, resuelto en grupo. El material original está en el repositorio del grupo: [fededobal/bigdata](https://github.com/fededobal/bigdata).
+Trabajo práctico presencial sobre Hadoop MapReduce, resuelto en grupo con Fede ([@fededobal](https://github.com/fededobal)) y Nicky ([@YanellaNicoleLoyola](https://github.com/YanellaNicoleLoyola)). El material original está en el repositorio del grupo: [fededobal/bigdata](https://github.com/fededobal/bigdata).
 
 ## Contenido
 
